@@ -1,0 +1,44 @@
+{
+  "title": "A forbidden-suffix proof of the uniform fault-tolerant spanner bound",
+  "status": "preprint",
+  "date": "2026-12-29",
+  "version": "1.0.0",
+  "authors": [
+    "Yuanhongde Wang"
+  ],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.36.0 with precompiled Mathlib v4.36.0. Thirteen standard-axiom reports. Checked the skew set-pair bound by exterior algebra, numerical capacity, discounting, finite peeling with a reserve, normalized row and column sums, the conditional dense implication and final power estimate. Graph-to-set and graph-to-counting reductions, algorithm, adaptive interpretation and taking roots are on paper. Use a trusted installed toolchain, a trusted nonempty absolute LEAN_PATH and sh verify.sh. The PDF was built separately with cached Tectonic.",
+  "problemSources": [
+    {
+      "label": "Bodwin, Dinitz, Parter and Vassilevska Williams · SODA 2018, 1884–1900 · Theorem 1.1 and question on p. 1885",
+      "url": "https://groups.csail.mit.edu/tds/papers/Parter/SODA18.pdf#page=2"
+    },
+    {
+      "label": "SODA 2018 · proceedings record",
+      "url": "https://doi.org/10.1137/1.9781611975031.123"
+    },
+    {
+      "label": "Bodwin and Patel · PODC 2019 · Corollary 2, Lemmas 3–4",
+      "url": "https://arxiv.org/pdf/1812.05778v2#page=2"
+    },
+    {
+      "label": "Bodwin, Dinitz and Robelle · polynomial-time vertex construction, SODA 2021",
+      "url": "https://doi.org/10.1137/1.9781611976465.174"
+    },
+    {
+      "label": "Bodwin, Dinitz and Robelle · edge-fault dispersion, Lemma 4.6",
+      "url": "https://arxiv.org/pdf/2102.11360#page=12"
+    },
+    {
+      "label": "Scott and Wilmer · skew two families, Theorem 4.3",
+      "url": "https://people.maths.ox.ac.uk/scott/Papers/twofamilies.pdf"
+    },
+    {
+      "label": "Bui and Rosenfeld · forbidden factors, Theorem 1",
+      "url": "https://arxiv.org/pdf/2410.19654v2#page=2"
+    }
+  ],
+  "scope": "Another proof of a known answer to [Bodwin–Dinitz–Parter–Vassilevska Williams, SODA 2018, p. 1885, after Theorem 1.1](https://groups.csail.mit.edu/tds/papers/Parter/SODA18.pdf#page=2). Exponential dependence on k is unnecessary, as shown by [Bodwin–Patel, Corollary 2](https://arxiv.org/pdf/1812.05778v2#page=2). For all integers k,f ≥ 1, in each of the vertex and edge fault models, every exact greedy run on a finite simple undirected real-weighted graph with no negative closed walk gives stretch 2k−1 after every set of at most f failures, with at most 48 f^(1−1/k) n^(1+1/k) edges. Skew set pairs and discounted forbidden suffixes replace high-girth sampling. Rooted path growth with prefix-dependent cancellations is additional. No priority, faster implementation or optimal edge-fault exponent is claimed."
+}

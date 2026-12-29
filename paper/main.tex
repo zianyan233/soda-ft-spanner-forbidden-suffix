@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Yuanhongde Wang},pdftitle={A forbidden-suffix proof of the uniform fault-tolerant spanner bound}}
+\setlength{\textwidth}{6.25in}
+\setlength{\oddsidemargin}{.125in}
+\setlength{\textheight}{8.95in}
+\setlength{\topmargin}{-.6in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bad}{\mathcal B}
+\title{A forbidden-suffix proof of the uniform\\fault-tolerant spanner bound}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give another proof of the known negative answer to the question
+following Theorem 1.1 of Bodwin, Dinitz, Parter and Vassilevska Williams
+(SODA 2018): an exponential loss in the stretch parameter is unnecessary.
+Bodwin and Patel proved the uniform bound by extracting a high-girth graph.
+Instead we order paths by their last differing edge and use skew set pairs
+to bound their multiplicity. We then charge a failed extension to the
+start of its shortest forbidden suffix. The resulting induced subgraph
+supports many paths from every root even when the next moves can be
+cancelled as a function of the whole prefix.
+\end{abstract}
+
+\section{The question}
+All graphs are finite, simple and undirected. The input $G$ has $n$
+vertices, $M$ edges and real weights with no negative closed walk.
+For a vertex failure set $F$ delete its vertices and incident edges;
+for an edge failure set delete just those edges. Distances are shortest
+walk lengths, infinite between components. We ask for a spanning
+subgraph $H$ with inherited weights satisfying
+\[
+ \dist_{H-F}(u,v)\le (2k-1)\dist_{G-F}(u,v)
+\]
+for every allowed $F$ of size at most $f$ and every surviving pair.
+The two models are separate.
+
+\begin{theorem}[Known bound, another proof]\label{main}
+For every pair of integers $k,f\ge1$, in either model, every
+weight-ordered fault-tolerant greedy run gives such an $H$ with
+\[
+ m=|E(H)|\le 48 f^{1-1/k} n^{1+1/k}.
+\]
+No girth conjecture, randomness or restriction on the growth of $f$ or
+$k$ is needed.
+\end{theorem}
+
+The original question \cite[Theorem 1.1 and ensuing discussion, p.~1885]{orig}
+is about the hidden factor in the fixed-$k$ upper bound.
+The conclusion, not the particular constant, is already
+\cite[Corollary 2]{bp}. We do not claim a better order of growth,
+an optimal edge-fault tradeoff or a faster algorithm.
+
+\newpage
+\section{An ordered graph and its paths}
+Process edges by nondecreasing weight with arbitrary fixed tie order.
+Starting with no edges, insert $e=uv$ exactly when some allowed failure
+set $F_e$ of size at most $f$, avoiding the endpoints in the vertex
+model and $e$ in the edge model, leaves the current $u,v$ distance
+strictly greater than $(2k-1)w(e)$. Fix one such witness per insertion.
+For any final failure set, every surviving skipped edge had a short
+replacement already at its test, and the replacement is still available.
+Replacing the edges of a shortest surviving path proves the distance
+claim. Infinite right sides impose no condition.
+
+\paragraph{Weights and running time.}
+The no-negative-cycle condition in \cite{orig} uses the shortest-walk
+convention: traversing an undirected negative edge and returning would
+have negative weight. Zero weights pose no problem. If one forbids only
+negative simple cycles of length at least three and measures simple-path
+distances, the assertion is false: an isolated edge of weight $-1$
+with $F=\varnothing$ would require distance at most $-(2k-1)$ for $k>1$.
+In a sequential exact real RAM with unit comparisons, additions and
+multiplication by the stretch, use Dijkstra's algorithm with an array
+and enumerate the eligible subsets by size. For $n\ge2$, put $q=n$
+or $M$ respectively. The time is
+\[
+ O\!\left(n+M\log(2+M)+M(n^2+M)
+              \sum_{i=0}^{\min(f,q)}\binom qi\right).
+\]
+One can mark each subset afresh and store just the current graph and
+test data in $O(n+M)$ words. This is not a polynomial-time guarantee
+for variable $f$. For $n\le1$ the empty output suffices.
+
+\paragraph{Vertex lists in both models.}
+Assign to every inserted edge $e$ a list $S_e$ of at most $f$ vertices
+outside its endpoints. Use $F_e$ for vertex faults. For edge faults
+take one endpoint outside $e$ of each witness edge; simplicity ensures
+one exists. Repetitions can be removed. In either case:
+\begin{equation}\label{ord}
+ \text{Every cycle of length at most $2k$ meets $S_e$
+ for its last edge $e$.}
+\end{equation}
+Indeed, the other edges provide an earlier detour of at most $2k-1$
+hops of weight at most $w(e)$ each. Some witness fault must hit it.
+For an edge fault the selected endpoint is on the cycle.
+
+From now on only \eqref{ord}, the order and the list conditions matter.
+Call a walk \emph{clean} if its vertices are distinct and it contains
+no vertex in the list of any of its edges. Every contiguous subwalk of
+a clean walk is clean. A walk of length zero or one is always clean.
+Length henceforth counts edges.
+
+\newpage
+\section{Multiplicity without a girth reduction}
+
+\begin{lemma}\label{pack}
+For $1\le j\le k$ and fixed ordered endpoints, the number of clean
+paths of length $j$ is at most
+\[
+ \binom{j-1+jf}{j-1}\le (9f)^{j-1}.
+\]
+\end{lemma}
+\begin{proof}
+There is nothing to prove for coincident endpoints.
+Sort paths by their edge incidence vectors, reading from last edge
+to first, with $0<1$. This is a total order: the edge set of a simple
+path determines it given its starting point. For a path $P$ let
+$X_P$ be its internal vertices and $Y_P=\bigcup_{e\in P}S_e$.
+Then $X_P\cap Y_P=\varnothing$. We claim
+\begin{equation}\label{skew}
+ P<Q\quad\Longrightarrow\quad X_P\cap Y_Q\ne\varnothing.
+\end{equation}
+The last edge $e$ in the symmetric difference belongs to $Q$.
+The difference has even degrees, since the two paths have the same
+boundary modulo two. Every edge of it is on a simple cycle: a bridge
+would give an odd degree sum on one side. Use such a cycle through
+$e$. Its length is at most $2j$, and $e$ is last even if a later edge
+is shared by the paths. By \eqref{ord} it contains a vertex of $S_e$.
+That vertex cannot lie on $Q$, so it lies on $P$ and is not a common
+endpoint. This proves \eqref{skew}.
+
+For completeness we give the standard skew two-families argument
+(cf.\ \cite[Theorem 4.3]{sw}). Write $a=j-1$, $b=jf$, and pad each
+$Y_P$ to size $b$ with fresh private symbols. Label all vertices and
+symbols injectively by rationals. Map label $t$ to
+$(1,t,\ldots,t^{a+b-1})$ in $\mathbb Q^{a+b}$. Wedge the vectors
+for $X_P$ in any fixed order to get $x_P$, and likewise get $y_P$
+from the padded list. The Vandermonde determinant gives
+$x_P\wedge y_P\ne0$. By \eqref{skew}, $x_P\wedge y_Q=0$ for $P<Q$.
+In a nontrivial linear relation among the $x_P$, wedge on the right
+by $y_Q$ for the last nonzero coefficient. This leaves just one
+nonzero term, a contradiction. The dimension of the $a$th exterior
+power gives the binomial bound, including the empty wedge when $a=0$.
+
+For $a\ge1$, $a+(a+1)f\le3fa$. Thus the bound is at most
+$(3f)^a a^a/a!\le(3f)^a\exp(a)\le(9f)^a$. For $a=0$ it is one.
+\end{proof}
+
+The ordering is essential to this argument. Choosing the last edge
+of the union instead could choose a shared edge outside the cycle.
+We do not require both cross-intersections for a pair of paths.
+
+\newpage
+\section{Paying for failed extensions}
+
+\begin{theorem}[Rooted paths with adaptive cancellations]\label{core}
+Suppose $n>0$ and $R=m/(2n)\ge24f$ in an ordered graph as above.
+There is an induced subgraph $T$ with at least $m/20$ edges such
+that the following holds for every root in $T$ and every $0\le h\le k$.
+At each clean prefix one may cancel up to $\lfloor R/10\rfloor$
+outgoing choices in $T$, depending on the entire prefix.
+There are at least $R^h$ uncancelled clean paths of length $h$
+from the root, reaching at least $R^h/(9f)^{h-1}$ distinct endpoints
+when $h\ge1$.
+\end{theorem}
+
+\begin{proof}
+Let $B_\ell(v)$ count length-$\ell$ walks starting at $v$ in the
+whole graph which are not clean but all of whose proper contiguous
+subwalks are clean. For $2\le\ell\le k$ we have
+\begin{equation}\label{minimal}
+ \sum_v B_\ell(v)\le 2m(1+2f)(9f)^{\ell-2}
+                    \le6mf(9f)^{\ell-2}.
+\end{equation}
+Indeed, if any vertex repeats, only the first and last vertices can
+agree. Fixing the first oriented edge then fixes the endpoints of the
+clean remaining path. Otherwise take an edge and a vertex in its list
+witnessing failure. The shortest interval containing both must be the
+whole walk. Thus either the first edge lists the last vertex or the
+last edge lists the first vertex. For the former there are $2m$ choices
+of oriented first edge, at most $f$ last vertices and at most
+$(9f)^{\ell-2}$ clean remaining paths by Lemma~\ref{pack}. Reverse
+the walk for the latter. This counts backtracks as well when $\ell=2$.
+
+Set $c(v)=\sum_{\ell=2}^k B_\ell(v)R^{1-\ell}$.
+The geometric sum gives
+\[
+ \sum_v c(v)\le \frac{6mf}{R-9f}\le\frac{2m}{5}.
+\]
+This is a global estimate. A fixed vertex might occur on the lists
+of arbitrarily many edges. Delete vertices while their current degree
+is less than $R+R/10+c(v)$, keeping the charges fixed. Every removed
+edge is counted once, so at most
+$11nR/10+2m/5=19m/20$ edges disappear. For every remaining vertex,
+even after the allowed cancellations, at least $R+c(v)$ moves
+remain before testing cleanliness. The lists are still the original
+ones; taking an induced subgraph cannot introduce new minimal failures.
+
+\newpage
+Fix a root, a horizon $h$ and a cancellation rule. For each $i$ let
+$A_i(v)$ count uncancelled clean prefixes of length $i$ ending at $v$,
+$P_i=\sum_v A_i(v)$ and $p_i=P_i/R^i$. For $0\le i<h$ let $e_i$ be
+the number of attempted one-step extensions from these prefixes after
+cancellations but before testing cleanliness, divided by $R^{i+1}$.
+A rejected extension has a shortest nonclean suffix. It is minimally
+nonclean: any proper subinterval is in the previous clean prefix or
+is a shorter suffix. Charge the rejection to the depth $j$ where
+this suffix begins. Let $L_{ij}$ be the number so charged divided by
+$R^{i+1}$, with unused entries zero. Then
+\[
+ e_i=p_{i+1}+\sum_{j<h}L_{ij}.
+\]
+For a fixed prefix at depth $j$ ending at $v$, a particular bad suffix
+determines the entire attempted extension, including its length.
+For suffix length $\ell$ we have $i+1=j+\ell$. Consequently
+\[
+ \sum_{i<h}L_{ij}
+ \le \sum_v \frac{A_j(v)}{R^{j+1}}
+          \sum_{\ell=2}^k B_\ell(v)R^{1-\ell}
+ \le e_j-p_j .
+\]
+The last step uses the surviving moves, not the original degrees.
+Sum the row identities and the column inequalities. All charges
+cancel, leaving $p_h\ge p_0=1$. The endpoint bound follows from
+Lemma~\ref{pack}. Neither the pruning nor its threshold depended on
+the root, horizon or rule.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+Assume $n>0$. In the dense case Theorem~\ref{core} with $h=k$
+and no cancellations yields
+\[
+ R^k\le n(9f)^{k-1},\qquad
+ m^k\le 2^k9^{k-1}f^{k-1}n^{k+1}.
+\]
+Otherwise $m<48fn$ and $m\le n^2$, so
+$m^k\le(48fn)^{k-1}n^2$. Both imply the stated estimate.
+\end{proof}
+
+\paragraph{A check on locality.}
+In a star with centre $u$ and a distinguished leaf $v$, let each edge
+other than $uv$ list $v$, and let $uv$ have an empty list.
+Condition \eqref{ord} is vacuous. Every two-step walk from $v$
+through $u$ to another leaf fails, though $v$ has degree one.
+Thus charging only the forbidden moves listed by the first edge
+would miss all these failures. This example tests the counting rule,
+not the density hypothesis.
+
+\newpage
+\section{Comparison and verification}
+The original analysis \cite{orig} regularizes degrees, restricts walks
+by blockades and controls pairs of walks with common ends. Here no
+degree upper bound or inductive removal of heavy endpoint classes
+is used. The last-edge witness also occurs in \cite[Lemma 3]{bp}.
+There the next step is to sample vertices, delete surviving blocked
+edges and apply a girth extremal bound \cite[Lemma 4]{bp}. That gives
+a more general extremal-function result. We instead retain the lists,
+use the symmetric difference to get triangularity, and bound minimal
+failures by shorter paths. A bound just on the edge count supplies
+neither the prefix-dependent guarantee nor the counts used to pay
+for it.
+
+The polynomial-time vertex algorithm of \cite{poly} uses subgraph
+tests. The edge analysis in \cite[Lemmas 4.5--4.6]{edge} splits
+alternating paths at a heaviest edge and exploits its position to
+obtain better fault exponents. Our vertex lists discard that information.
+Our sum over forbidden suffixes is related to the fixed-alphabet
+word-growth criterion recalled in \cite[Theorem 1]{br}; we need
+terminal-dependent costs and degree pruning rather than one alphabet
+size and one forbidden dictionary. The rooted assertion is an
+additional result, not the original question. No priority is asserted.
+
+\paragraph{What was checked.}
+In \texttt{Key.lean}, namespace \texttt{Suffix}, \texttt{join},
+\texttt{valid}, \texttt{hit}, \texttt{skew}, \texttt{capacity} and
+\texttt{packing} prove the exterior-power and numerical bounds for
+ordered rational labels satisfying the two intersection hypotheses.
+\texttt{discounted} and \texttt{totalCost} prove the charge estimate
+given \eqref{minimal}; \texttt{peel} is finite deletion with a reserve.
+\texttt{suffixBalance} and \texttt{coreGrowth} check normalized
+accounting. In \texttt{dense}, $a=k-1$, $B(v,i)=B_{i+2}(v)$,
+and $W$ counts induced edges. This lemma uses the weaker reserve
+$m/25$. It assumes the bad-walk estimate and existence of the counting
+arrays with their extension, charge and endpoint bounds. The row
+inequality uses degree minus $R/10$ in place of actual available
+moves. Finally \texttt{uniform} takes the dense implication and the
+trivial bound and proves $m^k\le48^kf^{k-1}n^{k+1}$.
+
+Graph definitions, greedy correctness, deriving the skew hypotheses,
+classifying bad walks, constructing the arrays, the adaptive interpretation
+and taking roots remain on paper. This is not an end-to-end Lean
+formalization. The thirteen axiom reports use only the standard axioms.
+Use Lean 4.36.0 with matching precompiled Mathlib and dependencies
+already on a trusted absolute \texttt{LEAN\_PATH}; run
+\texttt{sh verify.sh}. No dependency installation is part of the script.
+
+\newpage
+\begin{thebibliography}{9}\raggedright
+\bibitem{orig}
+G. Bodwin, M. Dinitz, M. Parter and V. Vassilevska Williams.
+\href{https://doi.org/10.1137/1.9781611975031.123}{Optimal Vertex Fault
+Tolerant Spanners (for fixed stretch)}. SODA 2018, 1884--1900.
+\href{https://groups.csail.mit.edu/tds/papers/Parter/SODA18.pdf\#page=2}{Conference text, Theorem 1.1 and unnumbered question}.
+\bibitem{bp}
+G. Bodwin and S. Patel.
+\href{https://doi.org/10.1145/3293611.3331588}{A Trivial Yet Optimal
+Solution to Vertex Fault Tolerant Spanners}. PODC 2019.
+\href{https://arxiv.org/pdf/1812.05778v2\#page=2}{Author version,
+Corollary 2 and Lemmas 3--4}.
+\bibitem{poly}
+G. Bodwin, M. Dinitz and C. Robelle.
+\href{https://doi.org/10.1137/1.9781611976465.174}{Optimal Vertex
+Fault-Tolerant Spanners in Polynomial Time}. SODA 2021.
+\href{https://arxiv.org/pdf/2007.08401\#page=5}{Author version}.
+\bibitem{edge}
+G. Bodwin, M. Dinitz and C. Robelle.
+\href{https://arxiv.org/pdf/2102.11360\#page=12}{Partially Optimal
+Edge Fault-Tolerant Spanners}. arXiv:2102.11360, 2021.
+\bibitem{sw}
+A. Scott and E. Wilmer.
+\href{https://people.maths.ox.ac.uk/scott/Papers/twofamilies.pdf}{Combinatorics
+in the exterior algebra and the Bollob\'as Two Families Theorem}.
+Section 4, Theorem 4.3.
+\bibitem{br}
+V. Bui and M. Rosenfeld.
+\href{https://arxiv.org/pdf/2410.19654v2\#page=2}{An explicit condition
+for boundedly supermultiplicative subshifts}. arXiv:2410.19654v2, 2025.
+\end{thebibliography}
+\end{document}
