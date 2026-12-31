@@ -1,5 +1,7 @@
 # A forbidden-suffix proof of the uniform fault-tolerant spanner bound
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25835523)
+
 **Independent preprint · 2026-12-29** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 Another proof of a known answer to [Bodwin–Dinitz–Parter–Vassilevska Williams, SODA 2018, p. 1885, after Theorem 1.1](https://groups.csail.mit.edu/tds/papers/Parter/SODA18.pdf#page=2). Exponential dependence on k is unnecessary, as shown by [Bodwin–Patel, Corollary 2](https://arxiv.org/pdf/1812.05778v2#page=2). For all integers k,f ≥ 1, in each of the vertex and edge fault models, every exact greedy run on a finite simple undirected real-weighted graph with no negative closed walk gives stretch 2k−1 after every set of at most f failures, with at most 48 f^(1−1/k) n^(1+1/k) edges. Skew set pairs and discounted forbidden suffixes replace high-girth sampling. Rooted path growth with prefix-dependent cancellations is additional. No priority, faster implementation or optimal edge-fault exponent is claimed.
